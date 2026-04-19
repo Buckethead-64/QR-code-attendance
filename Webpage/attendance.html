@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Tracking System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-btn {
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .role-btn:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+
+        .role-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .role-hidden {
+            display: none;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .header .user-info {
+            font-size: 0.95em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .attendance-report {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .report-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-item:hover {
+            background: #f9f9f9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .date-selector input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .qr-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .qr-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .qr-code-display {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        #qrcodeContainer {
+            margin: 0 auto;
+        }
+
+        .qr-status {
+            font-size: 0.95em;
+            color: #666;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .qr-status.active {
+            background: #d4edda;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .qr-code-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .qr-code-info strong {
+            color: #667eea;
+        }
+
+        .camera-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .camera-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        #cameraContainer {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 15px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn-camera {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-camera.start {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-camera.start:hover {
+            background: #40c057;
+        }
+
+        .btn-camera.stop {
+            background: #ff8787;
+            color: white;
+        }
+
+        .btn-camera.stop:hover {
+            background: #ff6b6b;
+        }
+
+        .scan-result {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .scan-result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .scan-result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        small {
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-header">
+                <h1>📊 Attendance System</h1>
+                <p>Sign in to your account</p>
+            </div>
+
+            <div class="role-selector">
+                <button class="role-btn active" onclick="selectRole('lecturer')">
+                    👨‍🏫 Lecturer
+                </button>
+                <button class="role-btn" onclick="selectRole('student')">
+                    👨‍🎓 Student
+                </button>
+            </div>
+
+            <div class="login-form">
+                <div id="lecturerFields">
+                    <div class="form-group">
+                        <label for="lecturerName">Full Name</label>
+                        <input type="text" id="lecturerName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="lecturerEmail">Email</label>
+                        <input type="email" id="lecturerEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label for="lecturerDepartment">Department</label>
+                        <input type="text" id="lecturerDepartment" placeholder="Enter department">
+                    </div>
+                </div>
+
+                <div id="studentFields" class="role-hidden">
+                    <div class="form-group">
+                        <label for="studentName">Full Name</label>
+                        <input type="text" id="studentName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentId">Student ID</label>
+                        <input type="text" id="studentId" placeholder="Enter your student ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="studentEmail">Email</label>
+                        <input type="email" id="studentEmail" placeholder="Enter your email">
+                    </div>
+                </div>
+
+                <button class="login-btn" onclick="handleLogin()">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application Screen -->
+    <div id="mainScreen" class="hidden">
+        <div class="container">
+            <div class="header">
+                <div class="header-content">
+                    <h1>📊 Attendance Tracking System</h1>
+                    <div class="user-info" id="userInfo"></div>
+                </div>
+                <button class="logout-btn" onclick="handleLogout()">Logout</button>
+            </div>
+
+            <div class="main-content" id="mainContent">
+                <!-- Content will be dynamically loaded based on role -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============= STATE MANAGEMENT =============
+        let currentUser = null;
+        let currentRole = 'lecturer';
+        let sessionId = null;
+        let qrCodeActive = false;
+        let currentQRData = null;
+        let lectures = [];
+
+        // ============= INITIALIZATION =============
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromSessionStorage();
+            if (currentUser) {
+                showMainScreen();
+            } else {
+                showLoginScreen();
+            }
+        });
+
+        // ============= LOGIN/LOGOUT FUNCTIONS =============
+        function selectRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('lecturerFields').classList.toggle('role-hidden', role !== 'lecturer');
+            document.getElementById('studentFields').classList.toggle('role-hidden', role !== 'student');
+        }
+
+        function handleLogin() {
+            let name, email, id;
+
+            if (currentRole === 'lecturer') {
+                name = document.getElementById('lecturerName').value.trim();
+                email = document.getElementById('lecturerEmail').value.trim();
+                const department = document.getElementById('lecturerDepartment').value.trim();
+
+                if (!name || !email || !department) {
+                    alert('Please fill in all lecturer fields');
+                    return;
+                }
+
+                currentUser = {
+                    role: 'lecturer',
+                    name: name,
+                    email: email,
+                    department: department
+                };
+            } else {
+                name = document.getElementById('studentName').value.trim();
+                id = document.getElementById('studentId').value.trim();
+                email = document.getElementById('studentEmail').value.trim();
+
+                if (!name || !id || !email) {
+                    alert('Please fill in all student fields');
+                    return;
+                }
+
+                currentUser = {
+                    role: 'student',
+                    name: name,
+                    id: id,
+                    email: email
+                };
+            }
+
+            sessionId = 'session_' + Date.now();
+            saveToSessionStorage();
+            showMainScreen();
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                currentUser = null;
+                sessionId = null;
+                currentQRData = null;
+                qrCodeActive = false;
+                sessionStorage.clear();
+                showLoginScreen();
+            }
+        }
+
+        function showLoginScreen() {
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('mainScreen').classList.add('hidden');
+        }
+
+        function showMainScreen() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainScreen').classList.remove('hidden');
+            updateUserInfo();
+            renderContent();
+        }
+
+        function updateUserInfo() {
+            const userInfoDiv = document.getElementById('userInfo');
+            if (currentUser.role === 'lecturer') {
+                userInfoDiv.innerHTML = `<strong>${currentUser.name}</strong> | ${currentUser.email} | ${currentUser.department}`;
+            } else {
+                userInfoDiv.innerHTML = `<strong>${currentUser.name}</strong> | ID: ${currentUser.id} | ${currentUser.email}`;
+            }
+        }
+
+        // ============= CONTENT RENDERING =============
+        function renderContent() {
+            const mainContent = document.getElementById('mainContent');
+            
+            if (currentUser.role === 'lecturer') {
+                renderLecturerView(mainContent);
+            } else {
+                renderStudentView(mainContent);
+            }
+        }
+
+        function renderLecturerView(container) {
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                    <!-- QR Code Generation Section -->
+                    <div class="section">
+                        <h2>🔐 QR Code Generator</h2>
+                        <div class="form-group">
+                            <label for="lectureName">Lecture Name</label>
+                            <input type="text" id="lectureName" placeholder="Enter lecture name (e.g., Math 101 - Lecture 5)">
+                        </div>
+                        <div class="form-group">
+                            <label for="lectureCode">Lecture Code</label>
+                            <input type="text" id="lectureCode" placeholder="Auto-generated unique code" readonly>
+                            <small style="color: #999;">This will be auto-generated</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="lectureDate">Date</label>
+                            <input type="date" id="lectureDate">
+                        </div>
+                        <button class="btn-primary" onclick="generateLecture()" style="width: 100%; margin-top: 15px;">Generate QR Code</button>
+                    </div>
+
+                    <!-- QR Code Display Section -->
+                    <div class="section">
+                        <h2>📱 Active QR Code</h2>
+                        <div class="qr-section" id="qrSection">
+                            <div class="qr-code-info" id="qrInfo">
+                                <p style="color: #999;">No active lecture</p>
+                            </div>
+                            <div class="qr-code-display" id="qrcodeContainer"></div>
+                            <div class="qr-status" id="qrStatus">
+                                <p>Generate a lecture to create a QR code</p>
+                            </div>
+                            <button class="btn-secondary" onclick="toggleQRCode()" id="toggleQRBtn" style="width: 100%; display: none; margin-top: 10px;">Deactivate QR Code</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Attendance Report Section -->
+                <div style="padding: 0;">
+                    <div class="section">
+                        <h2>📋 Attendance Report</h2>
+                        <div class="stats" id="lecturerStats">
+                            <div class="stat-card">
+                                <div class="stat-value" id="totalScanned">0</div>
+                                <div class="stat-label">Total Scanned</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-value" id="activeStudents">0</div>
+                                <div class="stat-label">Students Present</div>
+                            </div>
+                        </div>
+
+                        <div class="date-selector" style="margin: 20px 0;">
+                            <input type="date" id="reportDate" onchange="loadLectureAttendance()">
+                            <button class="btn-primary" onclick="exportAttendance()" style="flex: 0.5;">Export CSV</button>
+                        </div>
+
+                        <div class="attendance-report" id="attendanceReportContainer">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📝</div>
+                                <p>Select a date to view attendance</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('lectureDate').value = today;
+            document.getElementById('reportDate').value = today;
+
+            // Load existing lectures
+            loadLectures();
+        }
+
+        function renderStudentView(container) {
+            container.innerHTML = `
+                <div style="display: grid; grid-template-columns: 1fr; gap: 30px;">
+                    <!-- Camera Scanner Section -->
+                    <div class="section">
+                        <h2>📷 Scan QR Code to Mark Attendance</h2>
+                        <div class="camera-section">
+                            <div id="cameraContainer">
+                                <video id="video" autoplay playsinline></video>
+                                <canvas id="canvas"></canvas>
+                            </div>
+                            <div class="camera-controls">
+                                <button class="btn-camera start" onclick="startScanning()">Start Scanning</button>
+                                <button class="btn-camera stop" onclick="stopScanning()" style="display: none;" id="stopScanBtn">Stop Scanning</button>
+                            </div>
+                            <div class="scan-result" id="scanResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Lecture Code Entry Section -->
+                    <div class="section">
+                        <h2>🔐 Can't Scan? Enter Lecture Code</h2>
+                        <div class="camera-section" style="background: #f0f8ff; border-color: #667eea;">
+                            <p style="color: #666; margin-bottom: 15px; font-size: 0.95em;">If you can't scan the QR code, ask your lecturer for the lecture code and enter it below.</p>
+                            <div class="form-group">
+                                <label for="lectureCodeInput">Lecture Code</label>
+                                <input type="text" id="lectureCodeInput" placeholder="Enter the lecture code (e.g., LECTURE_ABC123)" style="text-transform: uppercase;">
+                            </div>
+                            <button class="btn-primary" onclick="handleLectureCodeEntry()" style="width: 100%; margin-top: 10px;">Mark Attendance</button>
+                            <div class="scan-result" id="codeEntryResult"></div>
+                        </div>
+                    </div>
+
+                    <!-- Attendance History -->
+                    <div class="section">
+                        <h2>✅ Your Attendance History</h2>
+                        <div class="attendance-report" id="studentAttendanceHistory">
+                            <div class="empty-state">
+                                <div class="empty-state-icon">📋</div>
+                                <p>No attendance records yet</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            loadStudentAttendance();
+        }
+
+        // ============= LECTURER FUNCTIONS =============
+        function generateLecture() {
+            const name = document.getElementById('lectureName').value.trim();
+            const date = document.getElementById('lectureDate').value;
+
+            if (!name || !date) {
+                alert('Please fill in lecture name and date');
+                return;
+            }
+
+            const code = 'LECTURE_' + Date.now().toString(36).toUpperCase();
+            document.getElementById('lectureCode').value = code;
+
+            const lecture = {
+                id: code,
+                name: name,
+                date: date,
+                lecturerId: currentUser.email,
+                createdAt: new Date().toISOString(),
+                studentAttendance: {}
+            };
+
+            lectures.push(lecture);
+            currentQRData = lecture;
+            saveToSessionStorage();
+
+            displayQRCode(code);
+            document.getElementById('toggleQRBtn').style.display = 'block';
+            qrCodeActive = true;
+            updateQRStatus();
+        }
+
+        function displayQRCode(code) {
+            const container = document.getElementById('qrcodeContainer');
+            container.innerHTML = '';
+
+            const qrCodeData = {
+                lectureId: currentQRData.id,
+                lectureName: currentQRData.name,
+                lecturerEmail: currentUser.email,
+                date: currentQRData.date,
+                timestamp: new Date().toISOString()
+            };
+
+            const qrString = JSON.stringify(qrCodeData);
+
+            new QRCode(container, {
+                text: qrString,
+                width: 250,
+                height: 250,
+                colorDark: '#000000',
+                colorLight: '#ffffff'
+            });
+
+            const qrInfo = document.getElementById('qrInfo');
+            qrInfo.innerHTML = `
+                <p><strong>Lecture:</strong> ${currentQRData.name}</p>
+                <p><strong>Date:</strong> ${currentQRData.date}</p>
+                <p><strong>Code:</strong> ${code}</p>
+            `;
+        }
+
+        function toggleQRCode() {
+            qrCodeActive = !qrCodeActive;
+            updateQRStatus();
+        }
+
+        function updateQRStatus() {
+            const status = document.getElementById('qrStatus');
+            if (qrCodeActive && currentQRData) {
+                status.className = 'qr-status active';
+                status.innerHTML = '<p>✓ QR Code is active - Students can scan to mark attendance</p>';
+                document.getElementById('toggleQRBtn').textContent = 'Deactivate QR Code';
+            } else {
+                status.className = 'qr-status';
+                status.innerHTML = '<p>⊘ QR Code is inactive - Students cannot scan</p>';
+                document.getElementById('toggleQRBtn').textContent = 'Activate QR Code';
+            }
+        }
+
+        function loadLectureAttendance() {
+            const date = document.getElementById('reportDate').value;
+            const lecturesForDate = lectures.filter(l => l.date === date && l.lecturerId === currentUser.email);
+
+            if (lecturesForDate.length === 0) {
+                document.getElementById('attendanceReportContainer').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📝</div>
+                        <p>No lectures on this date</p>
+                    </div>
+                `;
+                document.getElementById('totalScanned').textContent = '0';
+                document.getElementById('activeStudents').textContent = '0';
+                return;
+            }
+
+            let totalScanned = 0;
+            let reportHTML = '';
+
+            lecturesForDate.forEach(lecture => {
+                const attendance = lecture.studentAttendance || {};
+                const scanCount = Object.keys(attendance).length;
+                totalScanned += scanCount;
+
+                reportHTML += `
+                    <div style="margin-bottom: 20px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                        <h4 style="color: #333; margin-bottom: 10px;">${lecture.name}</h4>
+                        <p style="color: #666; font-size: 0.9em; margin-bottom: 10px;">Students Attended: ${scanCount}</p>
+                        <div style="max-height: 200px; overflow-y: auto;">
+                            ${scanCount > 0 ? Object.entries(attendance).map(([studentId, studentData]) => `
+                                <div class="report-item" style="background: white; padding: 8px; margin-bottom: 5px; border-radius: 4px; border-bottom: 1px solid #e0e0e0;">
+                                    <div>
+                                        <strong>${studentData.name}</strong><br>
+                                        <small style="color: #999;">ID: ${studentId}</small>
+                                    </div>
+                                    <small style="color: #666;">${new Date(studentData.timestamp).toLocaleTimeString()}</small>
+                                </div>
+                            `).join('') : '<p style="color: #999; font-size: 0.9em;">No students attended yet</p>'}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('totalScanned').textContent = totalScanned;
+            document.getElementById('activeStudents').textContent = totalScanned;
+            document.getElementById('attendanceReportContainer').innerHTML = reportHTML;
+        }
+
+        function loadLectures() {
+            const today = new Date().toISOString().split('T')[0];
+            const todayLectures = lectures.filter(l => l.date === today && l.lecturerId === currentUser.email);
+            
+            if (todayLectures.length > 0) {
+                const latestLecture = todayLectures[todayLectures.length - 1];
+                currentQRData = latestLecture;
+                document.getElementById('lectureName').value = latestLecture.name;
+                document.getElementById('lectureCode').value = latestLecture.id;
+                displayQRCode(latestLecture.id);
+                document.getElementById('toggleQRBtn').style.display = 'block';
+            }
+        }
+
+        function exportAttendance() {
+            const date = document.getElementById('reportDate').value;
+            const lecturesForDate = lectures.filter(l => l.date === date && l.lecturerId === currentUser.email);
+
+            if (lecturesForDate.length === 0) {
+                alert('No lectures found for this date');
+                return;
+            }
+
+            let csv = 'Lecture,Date,Student Name,Student ID,Timestamp\n';
+
+            lecturesForDate.forEach(lecture => {
+                Object.entries(lecture.studentAttendance || {}).forEach(([studentId, studentData]) => {
+                    csv += `"${lecture.name}","${lecture.date}","${studentData.name}","${studentId}","${studentData.timestamp}"\n`;
+                });
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `attendance_${date}.csv`;
+            link.click();
+        }
+
+        // ============= STUDENT FUNCTIONS =============
+        function startScanning() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const startBtn = event.target;
+            const stopBtn = document.getElementById('stopScanBtn');
+
+            // Set canvas dimensions
+            canvas.width = video.videoWidth || 480;
+            canvas.height = video.videoHeight || 640;
+
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    video.srcObject = stream;
+                    startBtn.style.display = 'none';
+                    stopBtn.style.display = 'block';
+                    
+                    const canvasContext = canvas.getContext('2d', { willReadFrequently: true });
+                    
+                    function scanQRCode() {
+                        if (canvas.width === 0) {
+                            canvas.width = video.videoWidth || 480;
+                            canvas.height = video.videoHeight || 640;
+                        }
+                        canvasContext.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        const imageData = canvasContext.getImageData(0, 0, canvas.width, canvas.height);
+                        const code = jsQR(imageData.data, imageData.width, imageData.height);
+
+                        if (code) {
+                            try {
+                                const qrData = JSON.parse(code.data);
+                                handleQRScan(qrData);
+                                stopScanning();
+                            } catch (e) {
+                                console.log('Invalid QR code data');
+                            }
+                        } else if (video.srcObject !== null) {
+                            requestAnimationFrame(scanQRCode);
+                        }
+                    }
+                    
+                    scanQRCode();
+                })
+                .catch(err => {
+                    alert('Unable to access camera. Please check permissions.');
+                    console.error(err);
+                });
+        }
+
+        function stopScanning() {
+            const video = document.getElementById('video');
+            const stream = video.srcObject;
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('stopScanBtn').style.display = 'none';
+            document.querySelector('.btn-camera.start').style.display = 'block';
+        }
+
+        function handleQRScan(qrData) {
+            // Find the lecture
+            const lecture = lectures.find(l => l.id === qrData.lectureId);
+
+            if (!lecture) {
+                showScanMessage('Error: Lecture not found', 'error');
+                return;
+            }
+
+            if (!currentUser || !currentUser.id) {
+                showScanMessage('Error: Could not verify student information', 'error');
+                return;
+            }
+
+            if (!lecture.studentAttendance) {
+                lecture.studentAttendance = {};
+            }
+
+            // Record attendance
+            lecture.studentAttendance[currentUser.id] = {
+                name: currentUser.name,
+                timestamp: new Date().toISOString()
+            };
+
+            saveToSessionStorage();
+            showScanMessage(`✓ Attended: ${lecture.name}`, 'success');
+            loadStudentAttendance();
+        }
+
+        function handleLectureCodeEntry() {
+            const lectureCode = document.getElementById('lectureCodeInput').value.trim().toUpperCase();
+
+            if (!lectureCode) {
+                showCodeEntryMessage('Please enter a lecture code', 'error');
+                return;
+            }
+
+            // Find the lecture by code
+            const lecture = lectures.find(l => l.id === lectureCode);
+
+            if (!lecture) {
+                showCodeEntryMessage('Error: Lecture code not found. Please check the code and try again.', 'error');
+                document.getElementById('lectureCodeInput').value = '';
+                return;
+            }
+
+            if (!currentUser || !currentUser.id) {
+                showCodeEntryMessage('Error: Could not verify student information', 'error');
+                return;
+            }
+
+            if (!lecture.studentAttendance) {
+                lecture.studentAttendance = {};
+            }
+
+            // Check if student already marked attendance for this lecture
+            if (lecture.studentAttendance[currentUser.id]) {
+                showCodeEntryMessage('✓ You have already marked attendance for this lecture', 'success');
+                return;
+            }
+
+            // Record attendance
+            lecture.studentAttendance[currentUser.id] = {
+                name: currentUser.name,
+                timestamp: new Date().toISOString()
+            };
+
+            saveToSessionStorage();
+            showCodeEntryMessage(`✓ Attendance marked for: ${lecture.name}`, 'success');
+            document.getElementById('lectureCodeInput').value = '';
+            loadStudentAttendance();
+        }
+
+        function showCodeEntryMessage(message, type) {
+            const resultDiv = document.getElementById('codeEntryResult');
+            resultDiv.innerHTML = message;
+            resultDiv.className = `scan-result ${type}`;
+            
+            setTimeout(() => {
+                resultDiv.className = 'scan-result';
+            }, 3000);
+        }
+
+        function showScanMessage(message, type) {
+            const resultDiv = document.getElementById('scanResult');
+            resultDiv.innerHTML = message;
+            resultDiv.className = `scan-result ${type}`;
+            
+            setTimeout(() => {
+                resultDiv.className = 'scan-result';
+            }, 3000);
+        }
+
+        function loadStudentAttendance() {
+            if (!currentUser || !currentUser.id) return;
+
+            const studentAttendance = [];
+            lectures.forEach(lecture => {
+                if (lecture.studentAttendance && lecture.studentAttendance[currentUser.id]) {
+                    studentAttendance.push({
+                        lectureName: lecture.name,
+                        date: lecture.date,
+                        time: lecture.studentAttendance[currentUser.id].timestamp
+                    });
+                }
+            });
+
+            const historyContainer = document.getElementById('studentAttendanceHistory');
+            
+            if (studentAttendance.length === 0) {
+                historyContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>No attendance records yet</p>
+                    </div>
+                `;
+            } else {
+                historyContainer.innerHTML = studentAttendance.map(record => `
+                    <div class="report-item">
+                        <div>
+                            <strong>${record.lectureName}</strong><br>
+                            <small style="color: #999;">${record.date}</small>
+                        </div>
+                        <small style="color: #666;">${new Date(record.time).toLocaleTimeString()}</small>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ============= STORAGE FUNCTIONS =============
+        function saveToSessionStorage() {
+            sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+            sessionStorage.setItem('lectures', JSON.stringify(lectures));
+            sessionStorage.setItem('currentQRData', JSON.stringify(currentQRData));
+        }
+
+        function loadFromSessionStorage() {
+            const user = sessionStorage.getItem('currentUser');
+            const lecturesData = sessionStorage.getItem('lectures');
+            const qrData = sessionStorage.getItem('currentQRData');
+
+            if (user) currentUser = JSON.parse(user);
+            if (lecturesData) lectures = JSON.parse(lecturesData);
+            if (qrData) currentQRData = JSON.parse(qrData);
+        }
+    </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Tracking System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .login-screen {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .login-header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .role-btn {
+            padding: 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .role-btn:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+
+        .role-btn.active {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .role-hidden {
+            display: none;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+        }
+
+        .header .user-info {
+            font-size: 0.95em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger:hover {
+            background: #ff5252;
+        }
+
+        .attendee-list {
+            background: #f9f9f9;
+            border-radius: 8px;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+        }
+
+        .attendee-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .attendee-item:hover {
+            background: #f0f0f0;
+        }
+
+        .attendee-item:last-child {
+            border-bottom: none;
+        }
+
+        .attendee-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .attendance-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .attendance-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-present {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-present:hover {
+            background: #40c057;
+        }
+
+        .btn-present.active {
+            background: #2f9e44;
+            box-shadow: 0 0 10px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-absent {
+            background: #ff8787;
+            color: white;
+        }
+
+        .btn-absent:hover {
+            background: #ff6b6b;
+        }
+
+        .btn-absent.active {
+            background: #d63031;
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-remove {
+            padding: 6px 10px;
+            background: #ccc;
+            color: #333;
+            font-size: 0.85em;
+        }
+
+        .btn-remove:hover {
+            background: #999;
+            color: white;
+        }
+
+        .attendance-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-present {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-absent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-unmarked {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .attendance-report {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .report-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .report-item:hover {
+            background: #f9f9f9;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .export-btn {
+            width: 100%;
+            margin-top: 10px;
+            background: #20c997;
+        }
+
+        .export-btn:hover {
+            background: #12b886;
+        }
+
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .date-selector input {
+            flex: 1;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .qr-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #e0e0e0;
+        }
+
+        .qr-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .qr-code-display {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        #qrcodeContainer {
+            margin: 0 auto;
+        }
+
+        .qr-status {
+            font-size: 0.95em;
+            color: #666;
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+        }
+
+        .qr-status.active {
+            background: #d4edda;
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .qr-code-info {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .qr-code-info strong {
+            color: #667eea;
+        }
+
+        .camera-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .camera-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        #cameraContainer {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            margin: 0 auto 15px;
+            background: #000;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 8px;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .btn-camera {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-camera.start {
+            background: #51cf66;
+            color: white;
+        }
+
+        .btn-camera.start:hover {
+            background: #40c057;
+        }
+
+        .btn-camera.stop {
+            background: #ff8787;
+            color: white;
+        }
+
+        .btn-camera.stop:hover {
+            background: #ff6b6b;
+        }
+
+        .scan-result {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .scan-result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .scan-result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Attendance Tracking System</h1>
+            <p>Manage and track attendance efficiently</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Section: Add Attendees and Mark Attendance -->
+            <div>
+                <!-- Add Attendee Section -->
+                <div class="section">
+                    <h2>➕ Add Attendee</h2>
+                    <div class="form-group">
+                        <label for="attendeeName">Name</label>
+                        <input type="text" id="attendeeName" placeholder="Enter name">
+                    </div>
+                    <div class="form-group">
+                        <label for="attendeeId">ID/Roll Number</label>
+                        <input type="text" id="attendeeId" placeholder="Enter ID">
+                    </div>
+                    <button class="btn-primary" onclick="addAttendee()">Add Attendee</button>
+                </div>
+
+                <hr style="margin: 30px 0; border: none; border-top: 2px solid #e0e0e0;">
+
+                <!-- Mark Attendance Section -->
+                <div class="section">
+                    <h2>✅ Mark Attendance</h2>
+                    <div class="date-selector">
+                        <input type="date" id="attendanceDate">
+                    </div>
+                    <div class="attendee-list" id="attendeeList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">👥</div>
+                            <p>No attendees added yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Section: Statistics and Report -->
+            <div>
+                <!-- Statistics Section -->
+                <div class="section">
+                    <h2>📈 Statistics</h2>
+                    <div class="stats" id="statsContainer">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalAttendees">0</div>
+                            <div class="stat-label">Total Attendees</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="presentCount">0</div>
+                            <div class="stat-label">Present</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="absentCount">0</div>
+                            <div class="stat-label">Absent</div>
+                        </div>
+                    </div>
+
+                    <h2 style="margin-top: 30px;">📋 Attendance Report</h2>
+                    <div class="attendance-report" id="attendanceReport">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">📝</div>
+                            <p>No attendance records yet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Export Section -->
+                <div class="section" style="margin-top: 20px;">
+                    <button class="btn-primary export-btn" onclick="exportToCSV()">📥 Export to CSV</button>
+                    <button class="btn-secondary export-btn" onclick="clearAll()" style="background: #ff8787; color: white;">🗑️ Clear All Data</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data structure
+        let attendees = [];
+        let attendance = {}; // Format: { 'YYYY-MM-DD': { 'attendeeId': 'present'|'absent' } }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFromLocalStorage();
+            setTodayDate();
+            renderAttendeeList();
+            updateStatistics();
+        });
+
+        // Set today's date as default
+        function setTodayDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('attendanceDate').value = today;
+        }
+
+        // Add attendee
+        function addAttendee() {
+            const name = document.getElementById('attendeeName').value.trim();
+            const id = document.getElementById('attendeeId').value.trim();
+
+            if (!name || !id) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Check if ID already exists
+            if (attendees.some(a => a.id === id)) {
+                alert('This ID already exists');
+                return;
+            }
+
+            attendees.push({ id, name });
+            document.getElementById('attendeeName').value = '';
+            document.getElementById('attendeeId').value = '';
+            saveToLocalStorage();
+            renderAttendeeList();
+            updateStatistics();
+        }
+
+        // Render attendee list
+        function renderAttendeeList() {
+            const listContainer = document.getElementById('attendeeList');
+            const date = document.getElementById('attendanceDate').value;
+
+            if (attendees.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <p>No attendees added yet</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = attendees.map(attendee => {
+                const status = getAttendanceStatus(attendee.id, date);
+                const statusClass = status ? `status-${status}` : 'status-unmarked';
+                const statusText = status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unmarked';
+
+                return `
+                    <div class="attendee-item">
+                        <div>
+                            <div class="attendee-name">${attendee.name}</div>
+                            <small style="color: #999;">${attendee.id}</small>
+                            <span class="attendance-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div class="attendance-controls">
+                            <button class="attendance-btn btn-present ${status === 'present' ? 'active' : ''}" 
+                                    onclick="markAttendance('${attendee.id}', 'present')">Present</button>
+                            <button class="attendance-btn btn-absent ${status === 'absent' ? 'active' : ''}" 
+                                    onclick="markAttendance('${attendee.id}', 'absent')">Absent</button>
+                            <button class="btn-remove" onclick="removeAttendee('${attendee.id}')">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Mark attendance
+        function markAttendance(attendeeId, status) {
+            const date = document.getElementById('attendanceDate').value;
+            if (!date) {
+                alert('Please select a date');
+                return;
+            }
+
+            if (!attendance[date]) {
+                attendance[date] = {};
+            }
+
+            attendance[date][attendeeId] = status;
+            saveToLocalStorage();
+            renderAttendeeList();
+            updateStatistics();
+            updateAttendanceReport();
+        }
+
+        // Get attendance status
+        function getAttendanceStatus(attendeeId, date) {
+            return attendance[date] ? attendance[date][attendeeId] : null;
+        }
+
+        // Remove attendee
+        function removeAttendee(attendeeId) {
+            if (confirm('Are you sure you want to remove this attendee?')) {
+                attendees = attendees.filter(a => a.id !== attendeeId);
+                // Remove all attendance records for this attendee
+                Object.keys(attendance).forEach(date => {
+                    delete attendance[date][attendeeId];
+                });
+                saveToLocalStorage();
+                renderAttendeeList();
+                updateStatistics();
+                updateAttendanceReport();
+            }
+        }
+
+        // Update statistics
+        function updateStatistics() {
+            const date = document.getElementById('attendanceDate').value;
+            let presentCount = 0;
+            let absentCount = 0;
+
+            if (attendance[date]) {
+                presentCount = Object.values(attendance[date]).filter(s => s === 'present').length;
+                absentCount = Object.values(attendance[date]).filter(s => s === 'absent').length;
+            }
+
+            document.getElementById('totalAttendees').textContent = attendees.length;
+            document.getElementById('presentCount').textContent = presentCount;
+            document.getElementById('absentCount').textContent = absentCount;
+        }
+
+        // Update attendance report
+        function updateAttendanceReport() {
+            const date = document.getElementById('attendanceDate').value;
+            const reportContainer = document.getElementById('attendanceReport');
+
+            if (!attendance[date] || Object.keys(attendance[date]).length === 0) {
+                reportContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>No attendance records for this date</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const reportHTML = attendees.map(attendee => {
+                const status = attendance[date][attendee.id];
+                if (!status) return '';
+
+                const statusClass = status === 'present' ? 'status-present' : 'status-absent';
+                const statusText = status.charAt(0).toUpperCase() + status.slice(1);
+
+                return `
+                    <div class="report-item">
+                        <div>
+                            <strong>${attendee.name}</strong><br>
+                            <small style="color: #999;">${attendee.id}</small>
+                        </div>
+                        <span class="attendance-status ${statusClass}">${statusText}</span>
+                    </div>
+                `;
+            }).filter(html => html).join('');
+
+            reportContainer.innerHTML = reportHTML || `
+                <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <p>No attendance records for this date</p>
+                </div>
+            `;
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            if (attendees.length === 0) {
+                alert('No attendees to export');
+                return;
+            }
+
+            let csv = 'ID,Name,' + Object.keys(attendance).sort().join(',') + '\n';
+
+            attendees.forEach(attendee => {
+                const row = [attendee.id, attendee.name];
+                Object.keys(attendance).sort().forEach(date => {
+                    const status = attendance[date][attendee.id] || 'Unmarked';
+                    row.push(status);
+                });
+                csv += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `attendance_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        // Clear all data
+        function clearAll() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                attendees = [];
+                attendance = {};
+                saveToLocalStorage();
+                renderAttendeeList();
+                updateStatistics();
+                updateAttendanceReport();
+                alert('All data has been cleared');
+            }
+        }
+
+        // Local Storage
+        function saveToLocalStorage() {
+            localStorage.setItem('attendees', JSON.stringify(attendees));
+            localStorage.setItem('attendance', JSON.stringify(attendance));
+        }
+
+        function loadFromLocalStorage() {
+            const savedAttendees = localStorage.getItem('attendees');
+            const savedAttendance = localStorage.getItem('attendance');
+            if (savedAttendees) attendees = JSON.parse(savedAttendees);
+            if (savedAttendance) attendance = JSON.parse(savedAttendance);
+        }
+
+        // Update on date change
+        document.getElementById('attendanceDate').addEventListener('change', function() {
+            renderAttendeeList();
+            updateStatistics();
+            updateAttendanceReport();
+        });
+
+        // Allow Enter key to add attendee
+        document.getElementById('attendeeName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addAttendee();
+        });
+
+        document.getElementById('attendeeId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addAttendee();
+        });
+    </script>
+</body>
+</html>
